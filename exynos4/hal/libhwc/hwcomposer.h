@@ -141,6 +141,7 @@ struct hwc_context_t {
     bool                      app_overlay_test; // debug.hwc.app_overlay
     bool                      video_overlay_test; // debug.hwc.video_overlay
     int                       video_gpu_frames; // frames left to keep video on the GPU
+    bool                      video_rotation_test; // debug.hwc.video_rotation
 
     struct hwc_win_info_t     win[NUM_HW_WINDOWS];
 
