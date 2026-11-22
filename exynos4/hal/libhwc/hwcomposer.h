@@ -140,6 +140,8 @@ struct hwc_context_t {
     bool                      rgb_overlay_test; // debug.hwc.rgb_overlay
     bool                      app_overlay_test; // debug.hwc.app_overlay
     bool                      video_overlay_test; // debug.hwc.video_overlay
+    bool                      app_over_video_test; // debug.hwc.app_over_video
+    bool                      video_on_window; // this frame's bottom layer is video on FIMC
     int                       video_gpu_frames; // frames left to keep video on the GPU
     bool                      video_rotation_test; // debug.hwc.video_rotation
 
