@@ -363,17 +363,18 @@ static bool is_rgb_fullscreen_bottom_overlay(struct hwc_context_t *ctx,
 }
 
 /*
- * Scan out a full-screen RGBA layer that sits above a video layer
- * on FIMC (a WebView with a SurfaceControl video overlay: the page
- * has a transparent hole over the video) on a blending FIMD window.
- * Otherwise SurfaceFlinger copies the whole page into the framebuffer
- * target with the GPU on every frame. debug.hwc.app_over_video=0
- * disables it.
+ * Scan out a full-screen RGBA layer above the bottom layer on a blending
+ * FIMD window. Otherwise SurfaceFlinger copies the whole layer into the
+ * framebuffer target with the GPU on every frame. Examples: a WebView page
+ * above its video on FIMC (SurfaceControl video overlay: the page has a
+ * transparent hole over the video), debug.hwc.app_over_video=0 disables
+ * that; and the notification shade above the app, debug.hwc.upper_overlay=0
+ * disables that and every other case without video.
  */
-static bool is_rgb_fullscreen_over_video(struct hwc_context_t *ctx,
+static bool is_rgb_fullscreen_upper_overlay(struct hwc_context_t *ctx,
         hwc_layer_1_t &layer, private_handle_t *hnd, size_t i)
 {
-    if (i == 0 || !ctx->video_on_window || !hnd->paddr ||
+    if (i == 0 || !hnd->paddr ||
             !(hnd->flags & private_handle_t::PRIV_FLAGS_USES_ION))
         return false;
 
@@ -435,9 +436,9 @@ bool is_overlay_supported(struct hwc_context_t *ctx, hwc_layer_1_t &layer, size_
         return true;
     }
 
-    if (ctx->app_over_video_test &&
-            is_rgb_fullscreen_over_video(ctx, layer, prev_handle, i)) {
-        ALOGV("%s: layer %u: RGB full-screen overlay above video paddr(0x%x)", __func__, i, prev_handle->paddr);
+    if ((ctx->video_on_window ? ctx->app_over_video_test : ctx->upper_overlay_test) &&
+            is_rgb_fullscreen_upper_overlay(ctx, layer, prev_handle, i)) {
+        ALOGV("%s: layer %u: RGB full-screen upper overlay paddr(0x%x)", __func__, i, prev_handle->paddr);
         return true;
     }
 
@@ -870,6 +871,7 @@ static int prepare_fimd(hwc_context_t *ctx, hwc_display_contents_1_t* contents)
         ctx->video_overlay_test = property_get_bool("debug.hwc.video_overlay", true);
         ctx->video_rotation_test = property_get_bool("debug.hwc.video_rotation", true);
         ctx->app_over_video_test = property_get_bool("debug.hwc.app_over_video", true);
+        ctx->upper_overlay_test = property_get_bool("debug.hwc.upper_overlay", true);
         g_video_overlay_test = ctx->video_overlay_test;
     }
 
