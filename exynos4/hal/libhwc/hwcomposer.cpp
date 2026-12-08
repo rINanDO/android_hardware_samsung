@@ -1198,7 +1198,9 @@ static int do_perform_fimc(hwc_context_t *ctx, const hwc_layer_1_t &layer, struc
         return ret;
     }
 
-    return w;
+    /* post_fimd() scans the window out with this width aligned to 16 as
+     * its pitch. With rotation w is the width before rotation. */
+    return disp_w;
 }
 
 static int perform_fimc(hwc_context_t *ctx, hwc_layer_1_t &layer, struct hwc_win_info_t &win)
